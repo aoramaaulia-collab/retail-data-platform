@@ -29,5 +29,4 @@ jobs:
       - name: Jalankan pipeline
         env:
           BQ_PROJECT: ${{ secrets.BQ_PROJECT }}
-          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
         run: python cloud_bigquery/pipeline_bq.py

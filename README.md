@@ -72,7 +72,7 @@ python cloud_bigquery/pipeline_bq.py
 Di GitHub, pipeline yang sama berjalan otomatis lewat **Actions → pipeline-bigquery-harian** (jadwal harian, atau tombol *Run workflow*).
 
 ## 3. Arsitektur
-![Star schema](docs/star_schema.png)
+
 ![Arsitektur](docs/architecture.png)
 
 | Lapisan | Isi | Aturan |
@@ -82,6 +82,10 @@ Di GitHub, pipeline yang sama berjalan otomatis lewat **Actions → pipeline-big
 | **Gold** | Star schema: `fact_transactions`, `dim_customer`, `dim_branch`, `dim_date`, `agg_daily_branch` | Grain: satu baris = satu transaksi. Dimensi unik + baris UNKNOWN (key -1) |
 | **Quality** | `quality.dq_log`, `quality.checks` | Gerbang: ekspor ke `output/` hanya kalau semua cek lolos |
 | **Ops** | `ops.file_registry`, `ops.schema_changes` | Jejak file yang dimuat dan perubahan skema |
+
+Model bintang di lapisan Gold (kolom dan jumlah baris sesuai hasil pipeline):
+
+![Star schema](docs/star_schema.png)
 
 Kenapa Medallion: data mentah selalu tersimpan utuh di Bronze, sehingga kalau aturan pembersihan salah, Silver dan Gold bisa dibangun ulang tanpa meminta ulang data ke sumber.
 
@@ -101,7 +105,7 @@ Kenapa Medallion: data mentah selalu tersimpan utuh di Bronze, sehingga kalau at
 | Transaksi atomik | Semua langkah Silver dalam satu transaksi database; gagal = rollback, batch tidak ditandai selesai, aman di-retry | Desain `pipeline.py` sel Silver 1 |
 | Run log | Setiap langkah dicatat di `ops.run_log` (status, durasi, pesan error) | `06_uji_pipeline.py` kolom `status_run` |
 | Alert | `ops.alerts` + run ditandai gagal (exit code ≠ 0): run gagal, quality gate gagal, freshness, volume turun > 50%, kolom baru | `06_uji_pipeline.py` kolom `alert` |
-| Monitor freshness | Sel Monitor 1 di `pipeline.py`, aturan diagnosis sama dengan `05_insiden4.py` | `05_insiden4.py` Sel 4c |
+| Monitor freshness | Sel Monitor 1 di `pipeline.py`: versi ringkas aturan `05_insiden4.py` (SEHAT, ingest gagal, transform gagal, sumber) | `05_insiden4.py` Sel 4c (lima skenario) |
 | Scheduler | `run_harian.sh` dipanggil cron setiap hari | Dijalankan manual dan berhasil (exit code 0) |
 | Deployment cloud | `cloud_bigquery/pipeline_bq.py` di Google BigQuery + jadwal GitHub Actions (bagian 3.3) | Dijalankan di BigQuery sandbox asli dan terjadwal di GitHub Actions; hasil sama dengan DuckDB (`docs/bukti/`) |
 
@@ -124,7 +128,7 @@ Cara menyiapkan: `cloud_bigquery/SETUP_BIGQUERY.md`.
 
 **Terjadwal di cloud.** GitHub Actions (`.github/workflows/pipeline_bq.yml`) menjalankan pipeline setiap hari pukul 02.00 WIB, atau secara manual lewat *Run workflow*. Login memakai service account dengan izin minimal (BigQuery Data Editor + BigQuery Job User); kuncinya hanya tersimpan di GitHub Secrets, tidak di repo. Hasil query diambil lewat REST API (`create_bqstorage_client=False`), sehingga izin Storage Read API tidak diperlukan.
 
-**Kegagalan ikut tercatat.** Run yang gagal tetap mencatat dirinya sebagai `FAILED` di `retail_ops.run_log` dan mengirim alert ke `retail_ops.alerts`. Contoh nyata: dua run awal di GitHub gagal di langkah bronze (izin `bigquery.readsessions.create`), tercatat FAILED, lalu run berikutnya SUCCESS setelah perbaikan. Bukti di `docs/bukti/`.
+**Kegagalan ikut tercatat.** Run yang gagal tetap mencatat dirinya sebagai `FAILED` di `retail_ops.run_log` dan mencatat alert di `retail_ops.alerts`. Contoh nyata: dua run awal di GitHub gagal di langkah bronze (izin `bigquery.readsessions.create`), tercatat FAILED, lalu run berikutnya SUCCESS setelah perbaikan. Bukti di `docs/bukti/`.
 
 Cek riwayat run di BigQuery:
 
@@ -195,7 +199,7 @@ Keempat insiden diselidiki dengan urutan yang sama:
 
 ## 7. Insiden 1: Masalah incremental load (`scripts/02_insiden1.py`)
 
-**Ringkasan.** Satu insiden, tiga penyebab terpisah: filter incremental memakai kolom yang salah, append pada data berversi, dan retry yang tidak idempoten. Perbaikan: incremental berbasis `updated_at` dengan lookback 3 hari dan MERGE (upsert). Keyakinan: tinggi.
+**Ringkasan.** Empat keluhan, dua akar masalah: (1) filter incremental memakai `transaction_date`, bukan `updated_at`, dan (2) data ditulis dengan append, bukan MERGE. Dobel setelah retry, versi usang, dan selisih total harian adalah akibat dari dua akar itu. Perbaikan: incremental berbasis `updated_at` dan MERGE (upsert); untuk sumber berupa database ditambah lookback 3 hari. Keyakinan: tinggi.
 
 **Cara investigasi.** Simulasi pipeline harian dibandingkan dengan versi benar (`updated_at` terbesar per transaksi). Satu pengaturan diubah dalam satu waktu: kolom filter, lookback, cara tulis, retry. Fakta awal: **71,6%** baris (8.805) punya `updated_at` setelah run pukul 02.00 keesokan harinya, jadi data memang terus berubah setelah diambil.
 
@@ -294,7 +298,7 @@ Percobaan dijalankan di salinan warehouse (database asli tidak disentuh):
 4. Tentukan sejak batch mana masalah mulai (`_batch_id`, `_ingested_at`) dan apakah ada data rusak yang sudah terlanjur masuk.
 5. Ukur dampak ke hilir: jumlah baris Silver/Gold dibanding run sebelumnya.
 
-**Kenapa alert terlambat, dan perbaikannya (sudah dipasang):** pada desain lama, kegagalan baru diketahui saat pengguna melihat dashboard, karena (a) tidak ada alert saat run gagal, (b) kasus "berhasil tapi kosong" tidak memicu error sama sekali, dan (c) tidak ada pemeriksaan jumlah baris. Perbaikan: alert langsung saat run atau quality gate gagal, alert saat kolom baru tercatat di `ops.schema_changes`, alert jika jumlah baris batch turun jauh dari biasanya, dan alert freshness (bagian 10) yang berjalan terjadwal terpisah dari pipeline.
+**Kenapa alert terlambat, dan perbaikannya (sudah dipasang):** pada desain lama, kegagalan baru diketahui saat pengguna melihat dashboard, karena (a) tidak ada alert saat run gagal, (b) kasus "berhasil tapi kosong" tidak memicu error sama sekali, dan (c) tidak ada pemeriksaan jumlah baris. Perbaikan: alert langsung saat run atau quality gate gagal, alert saat kolom baru tercatat di `ops.schema_changes`, alert jika jumlah baris batch turun jauh dari biasanya, dan alert freshness (bagian 10) di setiap run. Usulan untuk produksi: cek freshness dijalankan oleh jadwal terpisah, supaya tetap berjalan walau pipeline mati.
 
 **Kontrak skema (`pipeline.py`, sel Bronze 2b + Bronze 3):**
 - Kolom wajib transactions: `transaction_id`, `customer_id`, `branch_id`, `transaction_date`, `amount`, `currency`, `transaction_status`, `updated_at`. Customers: `customer_id`. Branches: `branch_id`, `branch_status`, `opening_date`.
@@ -317,18 +321,19 @@ file tiba di raw  ->  file dimuat (ops.file_registry)  ->  data terbaru Bronze  
 
 Usulan untuk laporan/dashboard pengguna: tampilkan "data per tanggal ..." agar pengguna langsung tahu kalau data basi.
 
-**Sudah dipasang:** sel Monitor 1 di `pipeline.py` menjalankan aturan diagnosis ini setiap run dan menulis hasilnya ke `ops.alerts`. Karena dataset studi kasus statis (data terakhir Juni 2026), waktu acuan disimulasikan 6 jam setelah data terakhir; di produksi diganti `datetime.now()`. Di produksi, cek freshness sebaiknya juga dijalankan oleh jadwal terpisah, supaya tetap berjalan walau pipeline tidak jalan sama sekali.
+**Sudah dipasang:** sel Monitor 1 di `pipeline.py` menjalankan aturan diagnosis ini setiap run dan menulis hasilnya ke `ops.alerts`, dalam versi ringkas: dua kasus sumber (SOURCE DELAY dan data tidak bertambah) digabung jadi satu WARNING, karena waktu tiba file belum dicatat di pipeline. Kelima diagnosis lengkap diuji di `scripts/05_insiden4.py`. Karena dataset studi kasus statis (data terakhir Juni 2026), waktu acuan disimulasikan 6 jam setelah data terakhir; di produksi diganti `datetime.now()`. Di produksi, cek freshness sebaiknya juga dijalankan oleh jadwal terpisah, supaya tetap berjalan walau pipeline tidak jalan sama sekali.
 
 **2) Metrik dan alert** (ambang awal, disesuaikan setelah ada data operasional):
 
-| Metrik | Ambang | Penerima |
-|---|---|---|
-| Umur data Gold | > 24 jam warning, > 48 jam critical | Data engineer + pemilik dashboard |
-| File sumber belum tiba | > jadwal + 2 jam | Tim sumber |
-| File tiba tapi belum dimuat | > 1 jam | Data engineer |
-| Bronze lebih baru dari Gold | > 1 jam | Data engineer |
-| Run gagal / quality gate gagal | Langsung | Data engineer |
-| Jumlah baris batch vs biasanya | Turun > 50% dari median 7 hari | Data engineer |
+| Metrik | Sudah dipasang di `pipeline.py` | Usulan untuk produksi | Penerima |
+|---|---|---|---|
+| Umur data Gold | > 24 jam memicu diagnosis di bawah | > 48 jam CRITICAL | Data engineer + pemilik dashboard |
+| File tiba tapi belum dimuat | CRITICAL | Ambang > 1 jam | Data engineer |
+| Bronze lebih baru dari Gold | CRITICAL | Ambang > 1 jam; umur Silver dicek terpisah supaya langsung tahu macet di Silver atau Gold | Data engineer |
+| Run gagal / quality gate gagal | CRITICAL, langsung | - | Data engineer |
+| Jumlah baris batch vs biasanya | WARNING jika turun > 50% dari median batch sebelumnya | - | Data engineer |
+| File sumber belum tiba | Belum (waktu tiba file belum dicatat) | > jadwal + 2 jam | Tim sumber |
+| Cek freshness terjadwal terpisah | Belum (cek berjalan di dalam pipeline) | Jadwal sendiri, tetap jalan walau pipeline mati | Data engineer |
 
 **3) Membedakan source delay vs pipeline failure** (diuji dengan 5 skenario, 5 diagnosis berbeda):
 
@@ -364,13 +369,13 @@ SLA adalah janji ke pengguna; SLO adalah target internal yang lebih ketat supaya
 | Komponen | Sekarang | Skala besar |
 |---|---|---|
 | Penyimpanan file | Folder `raw/`, Excel | Object storage (GCS/S3), format **Parquet** terkompresi, terpartisi per tanggal |
-| Warehouse | DuckDB lokal | Warehouse cloud (mis. BigQuery) untuk Silver/Gold |
+| Warehouse | DuckDB lokal dan BigQuery sandbox (logika sama) | BigQuery berbayar, supaya bisa memakai MERGE dan partisi harian |
 | Transformasi | SQL dijalankan dari Python | SQL yang sama dikelola dengan **dbt** (dependensi, test, dokumentasi) |
-| Orkestrasi | Jalankan manual | **Airflow/Composer**: jadwal, dependensi, retry, SLA |
-| Load | Muat file utuh, dedup di Silver | **Incremental MERGE + lookback** (Insiden 1), hanya partisi yang berubah |
+| Orkestrasi | cron lokal dan GitHub Actions harian 02.00 WIB, tanpa retry per langkah | **Airflow/Composer**: jadwal, dependensi, retry, SLA |
+| Load | File baru saja (hash), Silver hanya memproses ulang transaksi di batch baru | **Incremental MERGE + lookback** (Insiden 1), hanya partisi yang berubah |
 | Sumber | File harian | CDC atau ekstrak incremental berbasis `updated_at` |
 
-**2) Strategi partisi.** Fakta transaksi dipartisi per **`transaction_date` (harian)** dan di-cluster per `branch_id`, `customer_id`. Query dashboard hampir selalu memfilter tanggal, jadi hanya partisi yang relevan dibaca. Wajibkan filter partisi (`require_partition_filter`) agar tidak ada query yang tidak sengaja membaca seluruh tabel. Bronze dipartisi per `_ingested_at` (tanggal muat). MERGE dibatasi ke partisi dalam jendela lookback, bukan seluruh tabel.
+**2) Strategi partisi.** Sudah dipasang di BigQuery: `gold.fact_transactions` dipartisi per bulan (`RANGE_BUCKET` pada `date_key`) dan di-cluster per `branch_key`, `customer_key`. Untuk skala besar: fakta transaksi dipartisi per **`transaction_date` (harian)** dan di-cluster per `branch_id`, `customer_id`. Query dashboard hampir selalu memfilter tanggal, jadi hanya partisi yang relevan dibaca. Wajibkan filter partisi (`require_partition_filter`) agar tidak ada query yang tidak sengaja membaca seluruh tabel. Bronze dipartisi per `_ingested_at` (tanggal muat). MERGE dibatasi ke partisi dalam jendela lookback, bukan seluruh tabel.
 
 **3) Optimasi performa ETL.**
 - Proses hanya data baru/berubah (incremental), bukan full reload harian.
@@ -416,7 +421,7 @@ Untuk 20 juta baris per hari dengan transformasi relasional, **SQL di warehouse 
 - **Cabang inactive dan transaksi sebelum cabang buka** ditandai, tidak ditolak, karena status cabang bisa berubah setelah transaksi terjadi dan tanggal buka bisa salah input. Perlu konfirmasi bisnis.
 - **Currency:** USD dan IDR punya sebaran nilai mirip (median sekitar 2,5 juta), kemungkinan USD sebenarnya IDR yang salah label. Agregat dipisah per currency sampai dikonfirmasi.
 - **Waktu acuan freshness** di sel Monitor 1 disimulasikan karena dataset statis.
-- **Zona waktu `run_id`:** run sebelum 6 Desember 2026 sekitar 15.00 WIB memakai jam lokal (WIB) di `run_id` dan `batch_id`; setelah itu UTC. Urutkan run memakai `started_at` (selalu UTC), bukan `run_id`. Di versi lokal, `started_at` di `ops.run_log` DuckDB masih jam lokal; durasi tetap benar.
+- **Zona waktu:** semua waktu di kedua versi (run_log, alerts, batch, file_registry) memakai UTC. Run awal sebelum 6 Desember 2026 sekitar 15.00 WIB masih memakai jam lokal (WIB) di `run_id` dan `batch_id`, jadi urutkan run memakai `started_at`, bukan `run_id`.
 - **BigQuery sandbox:** tanpa DML, jadi Silver incremental menulis ulang tabel; di BigQuery berbayar diganti `MERGE`. Tabel sandbox kedaluwarsa setelah 60 hari.
 - **Simulasi insiden** memakai data yang sama dan asumsi yang dijelaskan di setiap script; hasilnya membuktikan mekanisme, bukan kejadian nyata di produksi.
 - **Ambang monitoring** adalah nilai awal konservatif, bukan hasil pengukuran.

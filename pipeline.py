@@ -1,8 +1,5 @@
 # %% [Bronze 1] Siapkan lokasi file dan koneksi database
 import hashlib
-import json
-import os
-import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -17,6 +14,7 @@ if ROOT.name == "scripts":
 DB_PATH = ROOT / "warehouse.duckdb"
 
 con = duckdb.connect(str(DB_PATH))
+con.execute("SET TimeZone = 'UTC'")  # semua waktu (run_log, alert, batch) dalam UTC
 con.execute("CREATE SCHEMA IF NOT EXISTS bronze")
 con.execute("CREATE SCHEMA IF NOT EXISTS ops")
 print("Database:", DB_PATH)
@@ -24,7 +22,7 @@ print("Database:", DB_PATH)
 # %% [Ops 1] Log run dan alert
 # Setiap langkah (bronze, silver, gold, quality) dicatat di ops.run_log:
 # kapan mulai, kapan selesai, sukses/gagal, dan pesan error.
-# Setiap masalah dicatat di ops.alerts dan (opsional) dikirim ke webhook Slack/Teams.
+# Setiap masalah dicatat di ops.alerts.
 RUN_ID = "R_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
 
 con.execute("""
@@ -50,27 +48,18 @@ con.execute("""
 
 
 def kirim_alert(level, jenis, pesan):
-    """Catat alert, tampilkan, dan kirim ke webhook bila ALERT_WEBHOOK_URL diisi."""
+    """Catat alert di ops.alerts dan tampilkan di log run."""
     con.execute("INSERT INTO ops.alerts VALUES (?, ?, ?, ?, now())", [RUN_ID, level, jenis, pesan])
     print(f"[ALERT {level}] {jenis}: {pesan}")
-    url = os.environ.get("ALERT_WEBHOOK_URL")
-    if url:
-        try:
-            req = urllib.request.Request(
-                url, data=json.dumps({"text": f"[{level}] {jenis}: {pesan}"}).encode(),
-                headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=10)
-        except Exception as e:
-            print("Gagal mengirim ke webhook:", e)
 
 
 @contextmanager
 def langkah(nama):
     """Bungkus satu langkah pipeline: catat SUCCESS/FAILED, kirim alert bila gagal."""
-    mulai = datetime.now()
+    mulai = datetime.now(timezone.utc).replace(tzinfo=None)
 
     def catat(status, pesan):
-        selesai = datetime.now()
+        selesai = datetime.now(timezone.utc).replace(tzinfo=None)
         con.execute("INSERT INTO ops.run_log VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [RUN_ID, nama, status, mulai, selesai,
                      (selesai - mulai).total_seconds(), pesan[:500]])
@@ -378,9 +367,10 @@ with langkah("quality"):
 print(con.execute("SELECT table_name, rule, action, rows_affected FROM quality.dq_log").df().to_string(index=False))
 
 # %% [Monitor 1] Cek kesegaran data, volume, dan perubahan skema
-# Aturan diagnosis sama dengan scripts/05_insiden4.py.
+# Versi ringkas aturan diagnosis scripts/05_insiden4.py: dua kasus sumber (file tidak
+# datang, atau isinya data lama) digabung jadi satu WARNING, karena waktu tiba file
+# belum dicatat di pipeline.
 SLA_JAM = 24          # data Gold dianggap basi bila lebih tua dari ini
-JADWAL_FILE_JAM = 24  # sumber dijanjikan mengirim file setiap 24 jam
 
 data_gold = con.execute("SELECT MAX(updated_at) FROM gold.fact_transactions").fetchone()[0]
 data_bronze = con.execute(
@@ -432,5 +422,3 @@ print(alert_run.to_string(index=False) if len(alert_run) else "tidak ada")
 
 # %% [Selesai] Tutup koneksi supaya warehouse.duckdb tidak terkunci
 con.close()
-
-

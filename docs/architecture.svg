@@ -51,7 +51,7 @@
 <text x="772" y="324" font-size="13" fill="#1B2430">Customer dobel -&gt; conflict</text>
 <text x="772" y="343" font-size="13" fill="#1B2430">Flag: FK rusak, cabang</text>
 <text x="772" y="362" font-size="13" fill="#1B2430">  inactive, sebelum buka</text>
-<text x="772" y="381" font-size="13" fill="#1B2430">Satu transaksi DB (rollback)</text>
+<text x="772" y="381" font-size="13" fill="#1B2430">Gagal di tengah: aman diulang</text>
 <rect x="1050" y="145" width="220" height="215" rx="10" fill="#FDF5E8" stroke="#E2C28A" stroke-width="1.5"/>
 <text x="1062" y="169" font-size="15" font-weight="700" fill="#17324D">Gold (star schema)</text>
 <text x="1062" y="191" font-size="13" fill="#1B2430">fact_transactions</text>
@@ -110,10 +110,10 @@
 <text x="642" y="685" font-size="13" fill="#1B2430">Kolom baru terdeteksi</text>
 <rect x="950" y="582" width="240" height="122" rx="10" fill="#fff" stroke="#E0A49B" stroke-width="1.5"/>
 <text x="962" y="606" font-size="15" font-weight="700" fill="#B23A2B">Alert (ops.alerts)</text>
-<text x="962" y="628" font-size="13" fill="#1B2430">CRITICAL: run/quality gagal</text>
-<text x="962" y="647" font-size="13" fill="#1B2430">WARNING: freshness, volume</text>
-<text x="962" y="666" font-size="13" fill="#1B2430">INFO: perubahan skema</text>
-<text x="962" y="685" font-size="13" fill="#1B2430">Tercatat + run ditandai gagal</text>
+<text x="962" y="628" font-size="13" fill="#1B2430">CRITICAL: run/quality gagal,</text>
+<text x="962" y="647" font-size="13" fill="#1B2430">  pipeline macet</text>
+<text x="962" y="666" font-size="13" fill="#1B2430">WARNING: sumber telat, volume</text>
+<text x="962" y="685" font-size="13" fill="#1B2430">INFO: perubahan skema</text>
 <rect x="1210" y="582" width="240" height="122" rx="10" fill="#fff" stroke="#8CC5C4" stroke-width="1.5"/>
 <text x="1222" y="606" font-size="15" font-weight="700" fill="#0E7C7B">Runtime</text>
 <text x="1222" y="628" font-size="13" fill="#1B2430">Lokal: Python + DuckDB</text>

@@ -8,10 +8,8 @@
 #   3. Login sekali: gcloud auth application-default login
 #   4. Isi BQ_PROJECT di bawah (atau variabel lingkungan BQ_PROJECT)
 import hashlib
-import json
 import os
 import re
-import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -110,14 +108,6 @@ def kirim_alert(level, jenis, pesan):
                                  "message": pesan[:1000], "created_at": sekarang_iso()}],
                  SKEMA_OPS["ops.alerts"])
     print(f"[ALERT {level}] {jenis}: {pesan}")
-    url = os.environ.get("ALERT_WEBHOOK_URL")
-    if url:
-        try:
-            req = urllib.request.Request(url, data=json.dumps({"text": f"[{level}] {jenis}: {pesan}"}).encode(),
-                                         headers={"Content-Type": "application/json"})
-            urllib.request.urlopen(req, timeout=10)
-        except Exception as e:
-            print("Gagal mengirim ke webhook:", e)
 
 
 @contextmanager
@@ -269,7 +259,7 @@ with langkah("quality"):
         print("Diekspor:", f"output/bigquery/{t.replace('.', '__')}.csv")
 
 # %% [Monitor 1] Kesegaran data, volume, perubahan skema
-# Aturan diagnosis sama dengan pipeline.py (sel Monitor 1) dan scripts/05_insiden4.py.
+# Aturan diagnosis sama dengan pipeline.py (sel Monitor 1): versi ringkas scripts/05_insiden4.py.
 SLA_JAM = 24
 sinyal = query("""
     SELECT (SELECT MAX(updated_at) FROM gold.fact_transactions)                         AS gold,
