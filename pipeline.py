@@ -25,7 +25,7 @@ print("Database:", DB_PATH)
 # Setiap langkah (bronze, silver, gold, quality) dicatat di ops.run_log:
 # kapan mulai, kapan selesai, sukses/gagal, dan pesan error.
 # Setiap masalah dicatat di ops.alerts dan (opsional) dikirim ke webhook Slack/Teams.
-RUN_ID = "R_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+RUN_ID = "R_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
 
 con.execute("""
     CREATE TABLE IF NOT EXISTS ops.run_log (
@@ -177,7 +177,7 @@ def muat_bronze(con, path):
     for sheet, df in data.items():
         cek_kolom_wajib(sheet, df, path)
 
-    batch_id = "B_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    batch_id = "B_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     waktu_muat = datetime.now(timezone.utc).replace(tzinfo=None)
     total = 0
 
