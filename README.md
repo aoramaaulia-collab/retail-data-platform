@@ -24,7 +24,7 @@ retail-data-platform/
 │   ├── 04_insiden3.py    kegagalan pipeline dan schema evolution
 │   ├── 05_insiden4.py    monitoring kesegaran data
 │   └── 06_uji_pipeline.py uji incremental, late data, retry, file rusak
-├── docs/                 diagram arsitektur
+├── docs/                 diagram arsitektur; docs/bukti/ berisi screenshot BigQuery dan GitHub Actions
 ├── output/               ekspor CSV setelah quality gate lolos
 ├── pipeline.py           orkestrator: Bronze, Silver, Gold, Quality, Monitor
 ├── run_harian.sh         dipanggil scheduler (cron) setiap hari
@@ -60,6 +60,17 @@ Catatan DuckDB: hanya satu proses yang boleh menulis dalam satu waktu. Tutup kon
 
 `run_harian.sh` menulis log ke `logs/pipeline.log` dan mengembalikan exit code != 0 bila ada langkah yang gagal.
 
+**Versi BigQuery (cloud):** ikuti `cloud_bigquery/SETUP_BIGQUERY.md`, lalu:
+
+```bash
+pip install google-cloud-bigquery db-dtypes pyarrow pandas openpyxl
+gcloud auth application-default login
+export BQ_PROJECT=retail-data-platform-516905
+python cloud_bigquery/pipeline_bq.py
+```
+
+Di GitHub, pipeline yang sama berjalan otomatis lewat **Actions → pipeline-bigquery-harian** (jadwal harian, atau tombol *Run workflow*).
+
 **Alert ke Slack/Teams (opsional):** isi variabel lingkungan `ALERT_WEBHOOK_URL` dengan URL incoming webhook. Tanpa variabel ini, alert tetap tercatat di `ops.alerts` dan tampil di layar. Pengiriman webhook belum diuji ke Slack sungguhan.
 
 ## 3. Arsitektur
@@ -94,7 +105,7 @@ Kenapa Medallion: data mentah selalu tersimpan utuh di Bronze, sehingga kalau at
 | Alert | `ops.alerts` + webhook opsional: run gagal, quality gate gagal, freshness, volume turun > 50%, kolom baru | `06_uji_pipeline.py` kolom `alert` |
 | Monitor freshness | Sel Monitor 1 di `pipeline.py`, aturan diagnosis sama dengan `05_insiden4.py` | `05_insiden4.py` Sel 4c |
 | Scheduler | `run_harian.sh` dipanggil cron setiap hari | Dijalankan manual dan berhasil (exit code 0) |
-| Deployment cloud | `cloud_bigquery/pipeline_bq.py` di Google BigQuery + jadwal GitHub Actions (bagian 3.3) | Diuji di bigquery-emulator: hasil sama dengan DuckDB |
+| Deployment cloud | `cloud_bigquery/pipeline_bq.py` di Google BigQuery + jadwal GitHub Actions (bagian 3.3) | Dijalankan di BigQuery sandbox asli dan terjadwal di GitHub Actions; hasil sama dengan DuckDB (`docs/bukti/`) |
 
 ### 3.3 Versi cloud: Google BigQuery
 
@@ -109,7 +120,22 @@ Pipeline yang sama juga tersedia untuk **Google BigQuery** di folder `cloud_bigq
 | Partisi | - | Fakta: `RANGE_BUCKET(date_key)` per bulan + cluster `branch_key`, `customer_key` |
 | Jadwal | cron + `run_harian.sh` | GitHub Actions (`.github/workflows/pipeline_bq.yml`), setiap hari 02.00 WIB |
 
-Cara menyiapkan: `cloud_bigquery/SETUP_BIGQUERY.md`. Versi BigQuery sudah diuji end-to-end di **bigquery-emulator** (sampel 159 transaksi): semua langkah SUCCESS, 9 cek kualitas lolos, dan setiap angka di `quality.dq_log` dan `quality.checks` sama persis dengan versi DuckDB pada sampel yang sama. Run ulang (incremental) dan penjalanan di BigQuery sungguhan belum diuji.
+Cara menyiapkan: `cloud_bigquery/SETUP_BIGQUERY.md`.
+
+**Status pengujian.** Versi BigQuery sudah dijalankan di **BigQuery sandbox sungguhan** dengan data penuh: 12.300 baris Bronze menjadi 11.747 baris Silver (253 ditolak, 300 superseded), 9/9 cek kualitas lolos, total amount 29.563.907.860, dan semua angka sama dengan versi DuckDB. Run ulang terbukti incremental: file yang sama dilewati berdasarkan hash, dan 0 transaksi diproses ulang.
+
+**Terjadwal di cloud.** GitHub Actions (`.github/workflows/pipeline_bq.yml`) menjalankan pipeline setiap hari pukul 02.00 WIB, atau secara manual lewat *Run workflow*. Login memakai service account dengan izin minimal (BigQuery Data Editor + BigQuery Job User); kuncinya hanya tersimpan di GitHub Secrets, tidak di repo. Hasil query diambil lewat REST API (`create_bqstorage_client=False`), sehingga izin Storage Read API tidak diperlukan.
+
+**Kegagalan ikut tercatat.** Run yang gagal tetap mencatat dirinya sebagai `FAILED` di `retail_ops.run_log` dan mengirim alert ke `retail_ops.alerts`. Contoh nyata: dua run awal di GitHub gagal di langkah bronze (izin `bigquery.readsessions.create`), tercatat FAILED, lalu run berikutnya SUCCESS setelah perbaikan. Bukti di `docs/bukti/`.
+
+Cek riwayat run di BigQuery:
+
+```sql
+SELECT run_id, step, status, started_at, finished_at
+FROM `retail-data-platform-516905.retail_ops.run_log`
+ORDER BY started_at DESC
+LIMIT 12;
+```
 
 ## 4. Temuan profiling data (`scripts/01_profiling.py`)
 
@@ -393,12 +419,15 @@ Untuk 20 juta baris per hari dengan transformasi relasional, **SQL di warehouse 
 - **Currency:** USD dan IDR punya sebaran nilai mirip (median sekitar 2,5 juta), kemungkinan USD sebenarnya IDR yang salah label. Agregat dipisah per currency sampai dikonfirmasi.
 - **Waktu acuan freshness** di sel Monitor 1 disimulasikan karena dataset statis.
 - **Webhook alert** belum diuji ke Slack/Teams sungguhan.
+- **Zona waktu `run_id`:** run sebelum 6 Desember 2026 sekitar 15.00 WIB memakai jam lokal (WIB) di `run_id` dan `batch_id`; setelah itu UTC. Urutkan run memakai `started_at` (selalu UTC), bukan `run_id`. Di versi lokal, `started_at` di `ops.run_log` DuckDB masih jam lokal; durasi tetap benar.
+- **BigQuery sandbox:** tanpa DML, jadi Silver incremental menulis ulang tabel; di BigQuery berbayar diganti `MERGE`. Tabel sandbox kedaluwarsa setelah 60 hari.
 - **Simulasi insiden** memakai data yang sama dan asumsi yang dijelaskan di setiap script; hasilnya membuktikan mekanisme, bukan kejadian nyata di produksi.
 - **Ambang monitoring** adalah nilai awal konservatif, bukan hasil pengukuran.
 
 ## 13. Reproduksibilitas
 
 - Sumber: `raw/study_case.xlsx` (sheet transactions, customers, branches).
-- Stack: Python 3.13, pandas, DuckDB, openpyxl.
+- Stack lokal: Python 3.13, pandas, DuckDB, openpyxl.
+- Stack cloud: Google BigQuery (lokasi asia-southeast2), google-cloud-bigquery, GitHub Actions.
 - Aturan transformasi: seluruhnya di `sql/` (satu tempat untuk setiap definisi).
 - Menjalankan ulang dari nol: hapus `warehouse.duckdb`, lalu `python pipeline.py`.
