@@ -12,3 +12,4 @@ logs/
 *service-account*.json
 *credentials*.json
 .env
+retail-data-platform-*.json

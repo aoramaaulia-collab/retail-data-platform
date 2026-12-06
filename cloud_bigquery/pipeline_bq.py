@@ -58,7 +58,8 @@ def jalankan_file(path):
 
 def query(teks, params=None):
     cfg = bigquery.QueryJobConfig(query_parameters=params or [])
-    return client.query(sql_lengkap(teks), job_config=cfg).result().to_dataframe()
+    return client.query(sql_lengkap(teks), job_config=cfg).result().to_dataframe(
+        create_bqstorage_client=False)   # jalur REST: cukup izin Data Editor + Job User
 
 
 def ada_tabel(nama):
