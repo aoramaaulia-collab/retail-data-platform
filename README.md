@@ -71,8 +71,6 @@ python cloud_bigquery/pipeline_bq.py
 
 Di GitHub, pipeline yang sama berjalan otomatis lewat **Actions → pipeline-bigquery-harian** (jadwal harian, atau tombol *Run workflow*).
 
-**Alert ke Slack/Teams (opsional):** isi variabel lingkungan `ALERT_WEBHOOK_URL` dengan URL incoming webhook. Tanpa variabel ini, alert tetap tercatat di `ops.alerts` dan tampil di layar. Pengiriman webhook belum diuji ke Slack sungguhan.
-
 ## 3. Arsitektur
 
 ![Arsitektur](docs/architecture.png)
@@ -89,7 +87,7 @@ Kenapa Medallion: data mentah selalu tersimpan utuh di Bronze, sehingga kalau at
 
 ### 3.1 Ingestion dan alur ELT
 
-- **Ingestion:** sistem sumber mengirim file harian ke folder `raw/` (di cloud: bucket object storage). `pipeline.py` menghitung hash file; file yang hash-nya sudah tercatat di `ops.file_registry` dilewati. Kontrak skema dicek untuk semua sheet sebelum satu baris pun dimuat.
+- **Ingestion:** sistem sumber mengirim file harian ke folder `raw/` (versi cloud: folder `raw/` di repositori yang dibaca GitHub Actions). `pipeline.py` menghitung hash file; file yang hash-nya sudah tercatat di `ops.file_registry` dilewati. Kontrak skema dicek untuk semua sheet sebelum satu baris pun dimuat.
 - **ELT, bukan ETL:** data dimuat **mentah** ke Bronze dulu, lalu diubah dengan SQL di dalam warehouse (Silver, Gold). Alasannya: data mentah tetap tersimpan untuk audit dan backfill, aturan transformasi tertulis di satu tempat (`sql/`), dan mesin warehouse yang mengerjakan beban berat. ETL (ubah sebelum dimuat) baru dipilih kalau data sensitif harus disamarkan sebelum menyentuh warehouse.
 - **Urutan run:** Bronze (muat + kontrak) -> Silver (bersih, dedup, validasi, flag) -> Gold (dimensi, fakta, agregat) -> Quality gate -> ekspor ke `output/` hanya jika semua cek lolos.
 
@@ -102,7 +100,7 @@ Kenapa Medallion: data mentah selalu tersimpan utuh di Bronze, sehingga kalau at
 | Silver incremental (MERGE per transaksi) | Hanya `transaction_id` dari batch yang belum diproses (`ops.silver_processed_batches`) yang dihitung ulang, dengan membandingkan semua versinya; hasil lama diganti (delete + insert) | `06_uji_pipeline.py`: hasil beberapa run incremental sama persis dengan full load |
 | Transaksi atomik | Semua langkah Silver dalam satu transaksi database; gagal = rollback, batch tidak ditandai selesai, aman di-retry | Desain `pipeline.py` sel Silver 1 |
 | Run log | Setiap langkah dicatat di `ops.run_log` (status, durasi, pesan error) | `06_uji_pipeline.py` kolom `status_run` |
-| Alert | `ops.alerts` + webhook opsional: run gagal, quality gate gagal, freshness, volume turun > 50%, kolom baru | `06_uji_pipeline.py` kolom `alert` |
+| Alert | `ops.alerts` + run ditandai gagal (exit code ≠ 0): run gagal, quality gate gagal, freshness, volume turun > 50%, kolom baru | `06_uji_pipeline.py` kolom `alert` |
 | Monitor freshness | Sel Monitor 1 di `pipeline.py`, aturan diagnosis sama dengan `05_insiden4.py` | `05_insiden4.py` Sel 4c |
 | Scheduler | `run_harian.sh` dipanggil cron setiap hari | Dijalankan manual dan berhasil (exit code 0) |
 | Deployment cloud | `cloud_bigquery/pipeline_bq.py` di Google BigQuery + jadwal GitHub Actions (bagian 3.3) | Dijalankan di BigQuery sandbox asli dan terjadwal di GitHub Actions; hasil sama dengan DuckDB (`docs/bukti/`) |
@@ -230,7 +228,7 @@ Keempat insiden diselidiki dengan urutan yang sama:
 | Data lebih tua dari jendela lookback | Rekonsiliasi atau full reload berkala (mis. mingguan) sebagai jaring pengaman |
 | Data diambil lebih dari sekali (karena lookback) | MERGE pada `transaction_id`: update hanya jika `updated_at` baru lebih besar, insert jika belum ada |
 | Retry setelah run gagal | Aman karena MERGE idempoten: run yang diulang menghasilkan tabel yang sama. Watermark baru disimpan **setelah** load sukses, jadi run gagal tidak memajukan watermark |
-| Laporan harian yang angkanya masih bisa berubah | Tandai periode 3 hari terakhir sebagai "sementara" di dashboard |
+| Laporan harian yang angkanya masih bisa berubah | Usulan: tandai periode 3 hari terakhir sebagai "sementara" di laporan |
 
 ```sql
 -- Pola MERGE (sketsa, belum dijalankan terhadap produksi)
@@ -317,7 +315,7 @@ Percobaan dijalankan di salinan warehouse (database asli tidak disentuh):
 file tiba di raw  ->  file dimuat (ops.file_registry)  ->  data terbaru Bronze  ->  data terbaru Gold
 ```
 
-Dashboard menampilkan "data per tanggal ..." agar pengguna langsung tahu kalau data basi.
+Usulan untuk laporan/dashboard pengguna: tampilkan "data per tanggal ..." agar pengguna langsung tahu kalau data basi.
 
 **Sudah dipasang:** sel Monitor 1 di `pipeline.py` menjalankan aturan diagnosis ini setiap run dan menulis hasilnya ke `ops.alerts`. Karena dataset studi kasus statis (data terakhir Juni 2026), waktu acuan disimulasikan 6 jam setelah data terakhir; di produksi diganti `datetime.now()`. Di produksi, cek freshness sebaiknya juga dijalankan oleh jadwal terpisah, supaya tetap berjalan walau pipeline tidak jalan sama sekali.
 
@@ -353,7 +351,7 @@ Dashboard menampilkan "data per tanggal ..." agar pengguna langsung tahu kalau d
 | **Waktu pemulihan** | Insiden critical ditangani < 4 jam kerja sejak alert | Catatan insiden |
 | **Kesepakatan dengan sumber** | File harian tiba sebelum pukul 02.00 | Waktu file tiba |
 
-SLA adalah janji ke pengguna; SLO adalah target internal yang lebih ketat supaya SLA aman. SLA bergantung pada kesepakatan sumber: jika file tiba terlambat, status dashboard menampilkan "menunggu data sumber", bukan angka lama tanpa keterangan.
+SLA adalah janji ke pengguna; SLO adalah target internal yang lebih ketat supaya SLA aman. SLA bergantung pada kesepakatan sumber: jika file tiba terlambat, usulannya laporan pengguna menampilkan status "menunggu data sumber", bukan angka lama tanpa keterangan.
 
 **Batasan.** Skenario disimulasikan. Waktu tiba diambil dari waktu modifikasi file, yang berubah kalau file disalin; di produksi waktu tiba sebaiknya dicatat saat file diterima.
 
@@ -403,7 +401,7 @@ Untuk 20 juta baris per hari dengan transformasi relasional, **SQL di warehouse 
 **7) Hemat biaya di cloud.** Partisi + clustering (bayar per data yang dibaca), filter partisi wajib, pilih kolom, tabel agregat untuk dashboard, siklus hidup penyimpanan (Bronze lama dipindah ke kelas penyimpanan murah), batas biaya dan alert anggaran, dan cek biaya query (dry run) sebelum query besar dijalankan.
 
 **8) Perbaikan agar siap produksi.**
-- Run log dan alert sudah ada (`ops.run_log`, `ops.alerts`); di produksi disambungkan ke kanal tim (Slack/email) dan dipantau on-call.
+- Run log dan alert sudah ada (`ops.run_log`, `ops.alerts`); di produksi perlu disambungkan ke kanal komunikasi tim dan dipantau on-call (rekomendasi).
 - Cron diganti orkestrator (Airflow/Composer) dengan SLA, dependensi, dan retry otomatis untuk kegagalan sementara.
 - dbt test (unique, not_null, relationships, accepted_values, freshness) di setiap run.
 - CI/CD: perubahan SQL diuji di lingkungan staging sebelum produksi.
@@ -418,7 +416,6 @@ Untuk 20 juta baris per hari dengan transformasi relasional, **SQL di warehouse 
 - **Cabang inactive dan transaksi sebelum cabang buka** ditandai, tidak ditolak, karena status cabang bisa berubah setelah transaksi terjadi dan tanggal buka bisa salah input. Perlu konfirmasi bisnis.
 - **Currency:** USD dan IDR punya sebaran nilai mirip (median sekitar 2,5 juta), kemungkinan USD sebenarnya IDR yang salah label. Agregat dipisah per currency sampai dikonfirmasi.
 - **Waktu acuan freshness** di sel Monitor 1 disimulasikan karena dataset statis.
-- **Webhook alert** belum diuji ke Slack/Teams sungguhan.
 - **Zona waktu `run_id`:** run sebelum 6 Desember 2026 sekitar 15.00 WIB memakai jam lokal (WIB) di `run_id` dan `batch_id`; setelah itu UTC. Urutkan run memakai `started_at` (selalu UTC), bukan `run_id`. Di versi lokal, `started_at` di `ops.run_log` DuckDB masih jam lokal; durasi tetap benar.
 - **BigQuery sandbox:** tanpa DML, jadi Silver incremental menulis ulang tabel; di BigQuery berbayar diganti `MERGE`. Tabel sandbox kedaluwarsa setelah 60 hari.
 - **Simulasi insiden** memakai data yang sama dan asumsi yang dijelaskan di setiap script; hasilnya membuktikan mekanisme, bukan kejadian nyata di produksi.

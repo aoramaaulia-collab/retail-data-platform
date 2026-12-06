@@ -78,7 +78,6 @@ Dengan ini pipeline berjalan otomatis setiap hari di server GitHub, laptop boleh
 2. Di repository GitHub proyek: **Settings > Secrets and variables > Actions**, tambahkan:
    - `GCP_SA_KEY`: isi seluruh file kunci JSON
    - `BQ_PROJECT`: Project ID
-   - `ALERT_WEBHOOK_URL` (opsional): URL webhook Slack/Teams untuk alert
 3. **Hapus file kunci JSON dari laptop** (termasuk dari Trash) setelah disimpan di Secrets. File itu tidak diperlukan lagi.
 4. File `.github/workflows/pipeline_bq.yml` sudah ada di repository. Jadwalnya setiap hari pukul 02.00 WIB (`cron: "0 19 * * *"` dalam UTC). Untuk menjalankan manual: tab **Actions** > **pipeline-bigquery-harian** > **Run workflow**.
 5. Hasil: buka run terbaru > job **run** > langkah **Jalankan pipeline**. Riwayat semua run juga tersimpan di BigQuery:

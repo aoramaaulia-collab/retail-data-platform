@@ -23,8 +23,8 @@
 <rect x="260" y="145" width="200" height="170" rx="10" fill="#F4F6F8" stroke="#B8C2CC" stroke-width="1.5"/>
 <text x="272" y="169" font-size="15" font-weight="700" fill="#17324D">Landing: raw/</text>
 <text x="272" y="191" font-size="13" fill="#1B2430">Lokal: folder raw/</text>
-<text x="272" y="210" font-size="13" fill="#1B2430">Cloud: object storage</text>
-<text x="272" y="229" font-size="13" fill="#1B2430"></text>
+<text x="272" y="210" font-size="13" fill="#1B2430">Cloud: raw/ dari repo</text>
+<text x="272" y="229" font-size="13" fill="#1B2430">  (GitHub Actions)</text>
 <text x="272" y="248" font-size="13" fill="#1B2430">Hash SHA-256 per file</text>
 <text x="272" y="267" font-size="13" fill="#1B2430">File baru saja yang</text>
 <text x="272" y="286" font-size="13" fill="#1B2430">dimuat (idempoten)</text>
@@ -63,9 +63,9 @@
 <text x="1062" y="305" font-size="13" fill="#1B2430">  (per currency)</text>
 <text x="1062" y="324" font-size="13" fill="#1B2430">LEFT JOIN, tanpa fan-out</text>
 <rect x="1300" y="145" width="170" height="150" rx="10" fill="#E7F3F2" stroke="#8CC5C4" stroke-width="1.5"/>
-<text x="1312" y="169" font-size="15" font-weight="700" fill="#17324D">Dashboard</text>
-<text x="1312" y="191" font-size="13" fill="#1B2430">Looker Studio /</text>
-<text x="1312" y="210" font-size="13" fill="#1B2430">BI tool</text>
+<text x="1312" y="169" font-size="15" font-weight="700" fill="#17324D">Pemakai Gold</text>
+<text x="1312" y="191" font-size="13" fill="#1B2430">Tabel siap query</text>
+<text x="1312" y="210" font-size="13" fill="#1B2430">(fakta + dimensi)</text>
 <text x="1312" y="229" font-size="13" fill="#1B2430">Ekspor CSV</text>
 <text x="1312" y="248" font-size="13" fill="#1B2430">(output/)</text>
 <rect x="1300" y="315" width="170" height="110" rx="10" fill="#E7F3F2" stroke="#8CC5C4" stroke-width="1.5"/>
@@ -113,7 +113,7 @@
 <text x="962" y="628" font-size="13" fill="#1B2430">CRITICAL: run/quality gagal</text>
 <text x="962" y="647" font-size="13" fill="#1B2430">WARNING: freshness, volume</text>
 <text x="962" y="666" font-size="13" fill="#1B2430">INFO: perubahan skema</text>
-<text x="962" y="685" font-size="13" fill="#1B2430">Webhook Slack/Teams</text>
+<text x="962" y="685" font-size="13" fill="#1B2430">Tercatat + run ditandai gagal</text>
 <rect x="1210" y="582" width="240" height="122" rx="10" fill="#fff" stroke="#8CC5C4" stroke-width="1.5"/>
 <text x="1222" y="606" font-size="15" font-weight="700" fill="#0E7C7B">Runtime</text>
 <text x="1222" y="628" font-size="13" fill="#1B2430">Lokal: Python + DuckDB</text>
