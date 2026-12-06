@@ -4,7 +4,7 @@ Pipeline data end-to-end untuk perusahaan pembiayaan ritel: data mentah Excel (t
 
 **Hasil utama:** 12.300 baris transaksi mentah menjadi **11.747 transaksi bersih** (total amount **29.563.907.860**). Semua 9 cek kualitas lolos, dan setiap baris mentah bisa ditelusuri ke tujuannya: dipakai, ditolak beserta alasannya, atau dikalahkan oleh versi yang lebih baru.
 
-Penulis: [ISI: nama kandidat]
+Penulis: Aulia Aorama
 
 ---
 
