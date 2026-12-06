@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1330" width="2000" height="1330" font-family="DejaVu Sans, Arial, sans-serif"><rect width="2000" height="1330" fill="#fff"/><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748B"/></marker><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6D28D9"/></marker></defs>
+<text x="50" y="58" font-size="34" font-weight="700" fill="#111827" text-anchor="start">Model data lapisan Gold (star schema)</text>
+<text x="50" y="92" font-size="16" font-weight="400" fill="#64748B" text-anchor="start">Jumlah baris dari run penuh 12.300 baris mentah. PK = kunci utama, FK = kunci yang merujuk tabel lain. Sumber: sql/gold/01_dimensions.sql, 02_facts.sql</text>
+<rect x="700" y="150" width="600" height="406" rx="12" fill="#fff" stroke="#1F3A8A" stroke-width="2.5"/>
+<path d="M700 162 a12 12 0 0 1 12 -12 h576 a12 12 0 0 1 12 12 v38 h-600 z" fill="#1F3A8A"/>
+<text x="718" y="183" font-size="21" font-weight="700" fill="#fff" text-anchor="start">fact_transactions</text>
+<text x="1284" y="183" font-size="15" font-weight="400" fill="#E5E7EB" text-anchor="end">11.747 baris</text>
+<rect x="712" y="212" width="576" height="25" rx="5" fill="#DBEAFE"/>
+<text x="724" y="230" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="start">PK</text>
+<text x="790" y="230" font-size="16" font-weight="700" fill="#111827" text-anchor="start">transaction_id</text>
+<rect x="712" y="242" width="576" height="25" rx="5" fill="#DCFCE7"/>
+<text x="724" y="260" font-size="14" font-weight="700" fill="#15803D" text-anchor="start">FK</text>
+<text x="790" y="260" font-size="16" font-weight="700" fill="#111827" text-anchor="start">customer_key</text>
+<rect x="712" y="272" width="576" height="25" rx="5" fill="#DCFCE7"/>
+<text x="724" y="290" font-size="14" font-weight="700" fill="#15803D" text-anchor="start">FK</text>
+<text x="790" y="290" font-size="16" font-weight="700" fill="#111827" text-anchor="start">branch_key</text>
+<rect x="712" y="302" width="576" height="25" rx="5" fill="#DCFCE7"/>
+<text x="724" y="320" font-size="14" font-weight="700" fill="#15803D" text-anchor="start">FK</text>
+<text x="790" y="320" font-size="16" font-weight="700" fill="#111827" text-anchor="start">date_key</text>
+<text x="728" y="350" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• transaction_date, updated_at</text>
+<text x="728" y="380" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• amount, currency, transaction_status</text>
+<text x="728" y="410" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• payment_method, channel, merchant_category</text>
+<text x="728" y="440" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• device_type, promo_code, is_fraud_flag</text>
+<text x="728" y="470" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• flag: is_unknown_customer, is_unknown_branch</text>
+<text x="728" y="500" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• flag: is_branch_inactive, is_before_branch_open</text>
+<text x="728" y="530" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• flag: is_customer_conflict</text>
+<rect x="50" y="150" width="470" height="256" rx="12" fill="#fff" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M50 162 a12 12 0 0 1 12 -12 h446 a12 12 0 0 1 12 12 v38 h-470 z" fill="#0F766E"/>
+<text x="68" y="183" font-size="21" font-weight="700" fill="#fff" text-anchor="start">dim_customer</text>
+<text x="504" y="183" font-size="15" font-weight="400" fill="#E5E7EB" text-anchor="end">7.001 baris</text>
+<rect x="62" y="212" width="446" height="25" rx="5" fill="#DBEAFE"/>
+<text x="74" y="230" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="start">PK</text>
+<text x="140" y="230" font-size="16" font-weight="700" fill="#111827" text-anchor="start">customer_key</text>
+<text x="78" y="260" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• customer_id (kunci bisnis)</text>
+<text x="78" y="290" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• customer_name, city</text>
+<text x="78" y="320" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• customer_segment, customer_status</text>
+<text x="78" y="350" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• kyc_status, income_band</text>
+<text x="78" y="380" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• has_conflict</text>
+<rect x="50" y="640" width="470" height="226" rx="12" fill="#fff" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M50 652 a12 12 0 0 1 12 -12 h446 a12 12 0 0 1 12 12 v38 h-470 z" fill="#0F766E"/>
+<text x="68" y="673" font-size="21" font-weight="700" fill="#fff" text-anchor="start">dim_branch</text>
+<text x="504" y="673" font-size="15" font-weight="400" fill="#E5E7EB" text-anchor="end">31 baris</text>
+<rect x="62" y="702" width="446" height="25" rx="5" fill="#DBEAFE"/>
+<text x="74" y="720" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="start">PK</text>
+<text x="140" y="720" font-size="16" font-weight="700" fill="#111827" text-anchor="start">branch_key</text>
+<text x="78" y="750" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• branch_id (kunci bisnis)</text>
+<text x="78" y="780" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• branch_name, region, city</text>
+<text x="78" y="810" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• branch_type, branch_status</text>
+<text x="78" y="840" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• is_active, opening_date</text>
+<rect x="1480" y="150" width="470" height="196" rx="12" fill="#fff" stroke="#0F766E" stroke-width="2.5"/>
+<path d="M1480 162 a12 12 0 0 1 12 -12 h446 a12 12 0 0 1 12 12 v38 h-470 z" fill="#0F766E"/>
+<text x="1498" y="183" font-size="21" font-weight="700" fill="#fff" text-anchor="start">dim_date</text>
+<text x="1934" y="183" font-size="15" font-weight="400" fill="#E5E7EB" text-anchor="end">521 baris</text>
+<rect x="1492" y="212" width="446" height="25" rx="5" fill="#DBEAFE"/>
+<text x="1504" y="230" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="start">PK</text>
+<text x="1570" y="230" font-size="16" font-weight="700" fill="#111827" text-anchor="start">date_key (YYYYMMDD)</text>
+<text x="1508" y="260" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• date, year, quarter, month</text>
+<text x="1508" y="290" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• year_month, day_of_week</text>
+<text x="1508" y="320" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• is_weekend</text>
+<rect x="1480" y="560" width="470" height="316" rx="12" fill="#fff" stroke="#6D28D9" stroke-width="2.5"/>
+<path d="M1480 572 a12 12 0 0 1 12 -12 h446 a12 12 0 0 1 12 12 v38 h-470 z" fill="#6D28D9"/>
+<text x="1498" y="593" font-size="21" font-weight="700" fill="#fff" text-anchor="start">agg_daily_branch</text>
+<text x="1934" y="593" font-size="15" font-weight="400" fill="#E5E7EB" text-anchor="end">9.799 baris</text>
+<rect x="1492" y="622" width="446" height="25" rx="5" fill="#EDE9FE"/>
+<text x="1504" y="640" font-size="14" font-weight="700" fill="#6D28D9" text-anchor="start">Kunci</text>
+<text x="1570" y="640" font-size="16" font-weight="700" fill="#111827" text-anchor="start">transaction_day</text>
+<rect x="1492" y="652" width="446" height="25" rx="5" fill="#EDE9FE"/>
+<text x="1504" y="670" font-size="14" font-weight="700" fill="#6D28D9" text-anchor="start">Kunci</text>
+<text x="1570" y="670" font-size="16" font-weight="700" fill="#111827" text-anchor="start">branch_id</text>
+<rect x="1492" y="682" width="446" height="25" rx="5" fill="#EDE9FE"/>
+<text x="1504" y="700" font-size="14" font-weight="700" fill="#6D28D9" text-anchor="start">Kunci</text>
+<text x="1570" y="700" font-size="16" font-weight="700" fill="#111827" text-anchor="start">currency</text>
+<text x="1508" y="730" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• branch_name, region</text>
+<text x="1508" y="760" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• txn_count</text>
+<text x="1508" y="790" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• success_count, failed_count, pending_count</text>
+<text x="1508" y="820" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• total_amount_all_status</text>
+<text x="1508" y="850" font-size="15.5" font-weight="400" fill="#1F2937" text-anchor="start">• total_amount_success</text>
+<path d="M700 254 L610 254 L610 224 L526 224" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#a)"/>
+<rect x="549.8" y="167" width="120.39999999999999" height="24" rx="12" fill="#EEF2FF"/>
+<text x="610" y="184" font-size="13.5" font-weight="400" fill="#4338CA" text-anchor="middle">customer_key</text>
+<path d="M700 284 L640 284 L640 714 L526 714" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#a)"/>
+<rect x="588.0" y="547" width="104.0" height="24" rx="12" fill="#EEF2FF"/>
+<text x="640" y="564" font-size="13.5" font-weight="400" fill="#4338CA" text-anchor="middle">branch_key</text>
+<path d="M1300 314 L1390 314 L1390 224 L1474 224" fill="none" stroke="#64748B" stroke-width="2" marker-end="url(#a)"/>
+<rect x="1346.2" y="237" width="87.6" height="24" rx="12" fill="#EEF2FF"/>
+<text x="1390" y="254" font-size="13.5" font-weight="400" fill="#4338CA" text-anchor="middle">date_key</text>
+<path d="M1180 556 L1180 718.0 L1474 718.0" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="7 6" marker-end="url(#ap)"/>
+<rect x="1063.2" y="603" width="333.59999999999997" height="24" rx="12" fill="#EEF2FF"/>
+<text x="1230" y="620" font-size="13.5" font-weight="400" fill="#6D28D9" text-anchor="middle">diringkas per hari × cabang × currency</text>
+<rect x="1070" y="632" width="320" height="20" fill="#fff"/>
+<text x="1230" y="646" font-size="13.5" font-weight="400" fill="#6D28D9" text-anchor="middle">(+ nama cabang dan region dari dim_branch)</text>
+<rect x="700" y="820" width="700" height="400" rx="12" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+<text x="724" y="860" font-size="22" font-weight="700" fill="#92400E" text-anchor="start">Catatan kualitas data</text>
+<text x="724" y="896" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">Setiap dimensi punya baris UNKNOWN (key -1). Transaksi ke</text>
+<text x="724" y="920" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">customer tak terdaftar (76) dan cabang tak terdaftar (80)</text>
+<text x="724" y="944" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">tetap masuk fakta, jadi total uang tidak hilang.</text>
+<text x="724" y="968" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start"></text>
+<text x="724" y="992" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">Fakta memakai LEFT JOIN ke dimensi yang kuncinya unik:</text>
+<text x="724" y="1016" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">baris fakta = baris Silver (11.747 = 11.747), dicek gerbang kualitas.</text>
+<text x="724" y="1040" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start"></text>
+<text x="724" y="1064" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">Customer dobel: 1 baris per customer_id dengan has_conflict;</text>
+<text x="724" y="1088" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">semua versi disimpan di silver.customers_conflict.</text>
+<text x="724" y="1112" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start"></text>
+<text x="724" y="1136" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">Cabang inactive tidak difilter: is_active jadi atribut, dan</text>
+<text x="724" y="1160" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">is_branch_inactive jadi flag di fakta. Currency tidak</text>
+<text x="724" y="1184" font-size="15.5" font-weight="400" fill="#92400E" text-anchor="start">dijumlahkan lintas mata uang di agregat. Dimensi tanpa riwayat.</text>
+<rect x="50" y="1271" width="40" height="26" rx="5" fill="#DBEAFE"/>
+<text x="70" y="1290" font-size="14" font-weight="700" fill="#1D4ED8" text-anchor="middle">PK</text>
+<text x="102" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">kunci utama</text>
+<rect x="250" y="1271" width="40" height="26" rx="5" fill="#DCFCE7"/>
+<text x="270" y="1290" font-size="14" font-weight="700" fill="#15803D" text-anchor="middle">FK</text>
+<text x="302" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">kunci rujukan</text>
+<rect x="450" y="1271" width="24" height="24" rx="5" fill="#1F3A8A"/>
+<text x="484" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">fakta</text>
+<rect x="640" y="1271" width="24" height="24" rx="5" fill="#0F766E"/>
+<text x="674" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">dimensi</text>
+<rect x="830" y="1271" width="24" height="24" rx="5" fill="#6D28D9"/>
+<text x="864" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">agregat (mart)</text>
+<line x1="1020" y1="1284" x2="1070" y2="1284" stroke="#64748B" stroke-width="2"/>
+<text x="1082" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">relasi kunci</text>
+<line x1="1220" y1="1284" x2="1270" y2="1284" stroke="#6D28D9" stroke-width="2" stroke-dasharray="7 6"/>
+<text x="1282" y="1290" font-size="16" font-weight="400" fill="#4B5563" text-anchor="start">diringkas menjadi</text>
+</svg>

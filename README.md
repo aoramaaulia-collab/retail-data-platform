@@ -72,7 +72,7 @@ python cloud_bigquery/pipeline_bq.py
 Di GitHub, pipeline yang sama berjalan otomatis lewat **Actions → pipeline-bigquery-harian** (jadwal harian, atau tombol *Run workflow*).
 
 ## 3. Arsitektur
-
+![Star schema](docs/star_schema.png)
 ![Arsitektur](docs/architecture.png)
 
 | Lapisan | Isi | Aturan |
