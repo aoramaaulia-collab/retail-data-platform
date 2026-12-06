@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 740" width="1500" height="740" font-family="Arial, Helvetica, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6B7A89"/></marker></defs>
+<rect width="1500" height="740" fill="#fff"/>
+<text x="40" y="45" font-size="26" font-weight="700" fill="#17324D">Retail Financing Data Platform: arsitektur end-to-end</text>
+<text x="40" y="72" font-size="15" fill="#6B7A89">ELT berlapis (Medallion) dengan kontrak skema, Silver incremental, quality gate, run log, alert, dan monitor freshness</text>
+<rect x="40" y="95" width="190" height="30" rx="6" fill="#6B7A89"/>
+<text x="135.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">SUMBER</text>
+<rect x="260" y="95" width="200" height="30" rx="6" fill="#6B7A89"/>
+<text x="360.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">INGESTION</text>
+<rect x="490" y="95" width="240" height="30" rx="6" fill="#8C6D3F"/>
+<text x="610.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">BRONZE</text>
+<rect x="760" y="95" width="260" height="30" rx="6" fill="#6B7A89"/>
+<text x="890.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">SILVER</text>
+<rect x="1050" y="95" width="220" height="30" rx="6" fill="#C77D0A"/>
+<text x="1160.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">GOLD</text>
+<rect x="1300" y="95" width="170" height="30" rx="6" fill="#0E7C7B"/>
+<text x="1385.0" y="115" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">KONSUMSI</text>
+<rect x="40" y="145" width="190" height="150" rx="10" fill="#F4F6F8" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="52" y="169" font-size="15" font-weight="700" fill="#17324D">Sistem operasional</text>
+<text x="52" y="191" font-size="13" fill="#1B2430">Transactions</text>
+<text x="52" y="210" font-size="13" fill="#1B2430">Customers</text>
+<text x="52" y="229" font-size="13" fill="#1B2430">Branches</text>
+<text x="52" y="248" font-size="13" fill="#1B2430">File harian (.xlsx)</text>
+<rect x="260" y="145" width="200" height="170" rx="10" fill="#F4F6F8" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="272" y="169" font-size="15" font-weight="700" fill="#17324D">Landing: raw/</text>
+<text x="272" y="191" font-size="13" fill="#1B2430">Lokal: folder raw/</text>
+<text x="272" y="210" font-size="13" fill="#1B2430">Cloud: object storage</text>
+<text x="272" y="229" font-size="13" fill="#1B2430"></text>
+<text x="272" y="248" font-size="13" fill="#1B2430">Hash SHA-256 per file</text>
+<text x="272" y="267" font-size="13" fill="#1B2430">File baru saja yang</text>
+<text x="272" y="286" font-size="13" fill="#1B2430">dimuat (idempoten)</text>
+<rect x="490" y="145" width="240" height="230" rx="10" fill="#FBF6EE" stroke="#D9C3A0" stroke-width="1.5"/>
+<text x="502" y="169" font-size="15" font-weight="700" fill="#17324D">Bronze (mentah)</text>
+<text x="502" y="191" font-size="13" fill="#1B2430">Append-only, semua VARCHAR</text>
+<text x="502" y="210" font-size="13" fill="#1B2430">+ _row_num, _source_file,</text>
+<text x="502" y="229" font-size="13" fill="#1B2430">  _batch_id, _ingested_at</text>
+<text x="502" y="248" font-size="13" fill="#1B2430"></text>
+<text x="502" y="267" font-size="13" fill="#1B2430">Kontrak skema dicek</text>
+<text x="502" y="286" font-size="13" fill="#1B2430">SEBELUM memuat:</text>
+<text x="502" y="305" font-size="13" fill="#1B2430">- kolom wajib hilang: STOP</text>
+<text x="502" y="324" font-size="13" fill="#1B2430">- kolom baru: diterima</text>
+<text x="502" y="343" font-size="13" fill="#1B2430">  + dicatat</text>
+<rect x="760" y="145" width="260" height="290" rx="10" fill="#F1F4F7" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="772" y="169" font-size="15" font-weight="700" fill="#17324D">Silver (bersih)</text>
+<text x="772" y="191" font-size="13" fill="#1B2430">Tipe data (TRY_CAST)</text>
+<text x="772" y="210" font-size="13" fill="#1B2430">Incremental per transaksi:</text>
+<text x="772" y="229" font-size="13" fill="#1B2430">  hanya batch baru,</text>
+<text x="772" y="248" font-size="13" fill="#1B2430">  versi updated_at terbaru</text>
+<text x="772" y="267" font-size="13" fill="#1B2430">  menang (MERGE)</text>
+<text x="772" y="286" font-size="13" fill="#1B2430">Validasi -&gt; rejected + alasan</text>
+<text x="772" y="305" font-size="13" fill="#1B2430">Versi lama -&gt; superseded</text>
+<text x="772" y="324" font-size="13" fill="#1B2430">Customer dobel -&gt; conflict</text>
+<text x="772" y="343" font-size="13" fill="#1B2430">Flag: FK rusak, cabang</text>
+<text x="772" y="362" font-size="13" fill="#1B2430">  inactive, sebelum buka</text>
+<text x="772" y="381" font-size="13" fill="#1B2430">Satu transaksi DB (rollback)</text>
+<rect x="1050" y="145" width="220" height="215" rx="10" fill="#FDF5E8" stroke="#E2C28A" stroke-width="1.5"/>
+<text x="1062" y="169" font-size="15" font-weight="700" fill="#17324D">Gold (star schema)</text>
+<text x="1062" y="191" font-size="13" fill="#1B2430">fact_transactions</text>
+<text x="1062" y="210" font-size="13" fill="#1B2430">  grain: 1 baris/transaksi</text>
+<text x="1062" y="229" font-size="13" fill="#1B2430">dim_customer, dim_branch</text>
+<text x="1062" y="248" font-size="13" fill="#1B2430">  + baris UNKNOWN (-1)</text>
+<text x="1062" y="267" font-size="13" fill="#1B2430">dim_date</text>
+<text x="1062" y="286" font-size="13" fill="#1B2430">agg_daily_branch</text>
+<text x="1062" y="305" font-size="13" fill="#1B2430">  (per currency)</text>
+<text x="1062" y="324" font-size="13" fill="#1B2430">LEFT JOIN, tanpa fan-out</text>
+<rect x="1300" y="145" width="170" height="150" rx="10" fill="#E7F3F2" stroke="#8CC5C4" stroke-width="1.5"/>
+<text x="1312" y="169" font-size="15" font-weight="700" fill="#17324D">Dashboard</text>
+<text x="1312" y="191" font-size="13" fill="#1B2430">Looker Studio /</text>
+<text x="1312" y="210" font-size="13" fill="#1B2430">BI tool</text>
+<text x="1312" y="229" font-size="13" fill="#1B2430">Ekspor CSV</text>
+<text x="1312" y="248" font-size="13" fill="#1B2430">(output/)</text>
+<rect x="1300" y="315" width="170" height="110" rx="10" fill="#E7F3F2" stroke="#8CC5C4" stroke-width="1.5"/>
+<text x="1312" y="339" font-size="15" font-weight="700" fill="#17324D">Analis</text>
+<text x="1312" y="361" font-size="13" fill="#1B2430">Query SQL ke</text>
+<text x="1312" y="380" font-size="13" fill="#1B2430">Gold</text>
+<line x1="230" y1="220" x2="258" y2="220" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<line x1="460" y1="260" x2="488" y2="260" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<text x="474.0" y="253.0" font-size="12" fill="#6B7A89" text-anchor="middle">load</text>
+<line x1="730" y1="280" x2="758" y2="280" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<text x="744.0" y="273.0" font-size="12" fill="#6B7A89" text-anchor="middle">SQL</text>
+<line x1="1020" y1="270" x2="1048" y2="270" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<text x="1034.0" y="263.0" font-size="12" fill="#6B7A89" text-anchor="middle">SQL</text>
+<rect x="1050" y="390" width="220" height="120" rx="10" fill="#FBEDEB" stroke="#E0A49B" stroke-width="1.5"/>
+<text x="1062" y="414" font-size="15" font-weight="700" fill="#B23A2B">Quality gate (9 cek)</text>
+<text x="1062" y="436" font-size="13" fill="#1B2430">Rekonsiliasi baris</text>
+<text x="1062" y="455" font-size="13" fill="#1B2430">Kunci unik, grain</text>
+<text x="1062" y="474" font-size="13" fill="#1B2430">Total amount cocok</text>
+<text x="1062" y="493" font-size="13" fill="#1B2430">Gagal = TIDAK publikasi</text>
+<line x1="1160" y1="360" x2="1160" y2="388" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<line x1="1270" y1="450" x2="1298" y2="240" stroke="#6B7A89" stroke-width="2" marker-end="url(#a)"/>
+<text x="1284.0" y="338.0" font-size="12" fill="#6B7A89" text-anchor="middle">lolos</text>
+<rect x="40" y="540" width="1430" height="180" rx="12" fill="#F7F9FA" stroke="#D5DEE5"/>
+<text x="60" y="568" font-size="17" font-weight="700" fill="#17324D">Operasional (ops) dan monitoring</text>
+<rect x="60" y="582" width="260" height="122" rx="10" fill="#fff" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="72" y="606" font-size="15" font-weight="700" fill="#17324D">Scheduler</text>
+<text x="72" y="628" font-size="13" fill="#1B2430">Lokal: cron + run_harian.sh</text>
+<text x="72" y="647" font-size="13" fill="#1B2430">Cloud: GitHub Actions</text>
+<text x="72" y="666" font-size="13" fill="#1B2430">  setiap hari 02.00 WIB</text>
+<text x="72" y="685" font-size="13" fill="#1B2430">Exit code != 0 bila gagal</text>
+<rect x="340" y="582" width="270" height="122" rx="10" fill="#fff" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="352" y="606" font-size="15" font-weight="700" fill="#17324D">Jejak (ops.*)</text>
+<text x="352" y="628" font-size="13" fill="#1B2430">file_registry, schema_changes</text>
+<text x="352" y="647" font-size="13" fill="#1B2430">silver_processed_batches</text>
+<text x="352" y="666" font-size="13" fill="#1B2430">run_log: status + durasi</text>
+<text x="352" y="685" font-size="13" fill="#1B2430">  setiap langkah</text>
+<rect x="630" y="582" width="300" height="122" rx="10" fill="#fff" stroke="#B8C2CC" stroke-width="1.5"/>
+<text x="642" y="606" font-size="15" font-weight="700" fill="#17324D">Monitor setiap run</text>
+<text x="642" y="628" font-size="13" fill="#1B2430">Freshness: SOURCE DELAY vs</text>
+<text x="642" y="647" font-size="13" fill="#1B2430">  PIPELINE GAGAL</text>
+<text x="642" y="666" font-size="13" fill="#1B2430">Volume: turun &gt; 50% median</text>
+<text x="642" y="685" font-size="13" fill="#1B2430">Kolom baru terdeteksi</text>
+<rect x="950" y="582" width="240" height="122" rx="10" fill="#fff" stroke="#E0A49B" stroke-width="1.5"/>
+<text x="962" y="606" font-size="15" font-weight="700" fill="#B23A2B">Alert (ops.alerts)</text>
+<text x="962" y="628" font-size="13" fill="#1B2430">CRITICAL: run/quality gagal</text>
+<text x="962" y="647" font-size="13" fill="#1B2430">WARNING: freshness, volume</text>
+<text x="962" y="666" font-size="13" fill="#1B2430">INFO: perubahan skema</text>
+<text x="962" y="685" font-size="13" fill="#1B2430">Webhook Slack/Teams</text>
+<rect x="1210" y="582" width="240" height="122" rx="10" fill="#fff" stroke="#8CC5C4" stroke-width="1.5"/>
+<text x="1222" y="606" font-size="15" font-weight="700" fill="#0E7C7B">Runtime</text>
+<text x="1222" y="628" font-size="13" fill="#1B2430">Lokal: Python + DuckDB</text>
+<text x="1222" y="647" font-size="13" fill="#1B2430">Cloud: Google BigQuery</text>
+<text x="1222" y="666" font-size="13" fill="#1B2430">  (dataset retail_*)</text>
+<text x="1222" y="685" font-size="13" fill="#1B2430">Logika SQL sama</text>
+</svg>

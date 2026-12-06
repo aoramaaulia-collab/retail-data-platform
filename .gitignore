@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+warehouse.duckdb*
+output/
+logs/
+.DS_Store
+~$*.xlsx
+
+.vscode/
+
+*.json.key
+*service-account*.json
+*credentials*.json
+.env
