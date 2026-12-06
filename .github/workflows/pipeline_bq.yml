@@ -1,0 +1,33 @@
+# Menjalankan pipeline BigQuery setiap hari di cloud (GitHub Actions).
+# Butuh secrets: GCP_SA_KEY (kunci JSON service account) dan BQ_PROJECT.
+name: pipeline-bigquery-harian
+
+on:
+  schedule:
+    - cron: "0 19 * * *"     # 19.00 UTC = 02.00 WIB
+  workflow_dispatch:          # bisa dijalankan manual dari tab Actions
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install library
+        run: pip install google-cloud-bigquery google-cloud-bigquery-storage db-dtypes pyarrow pandas openpyxl
+
+      - name: Login ke Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Jalankan pipeline
+        env:
+          BQ_PROJECT: ${{ secrets.BQ_PROJECT }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: python cloud_bigquery/pipeline_bq.py
