@@ -98,7 +98,7 @@ for nama, skema in SKEMA_OPS.items():
 print("Terhubung ke BigQuery project:", BQ_PROJECT, "| lokasi:", BQ_LOCATION)
 
 # %% [BQ 2] Log run dan alert (sama dengan pipeline.py)
-RUN_ID = "R_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+RUN_ID = "R_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
 
 
 def sekarang_iso():
@@ -174,7 +174,7 @@ def muat_bronze(path):
             raise SkemaRusak(f"File {Path(path).name}, sheet '{sheet}': kolom WAJIB hilang {hilang}. "
                              f"Tidak ada data yang dimuat.")
 
-    batch_id = "B_" + datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    batch_id = "B_" + datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     waktu_muat = datetime.now(timezone.utc)
     total = 0
     for sheet, df in data.items():
