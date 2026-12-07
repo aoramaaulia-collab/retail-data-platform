@@ -1,10 +1,42 @@
 # Retail Data Platform: Data Engineer Study Case
 
-Pipeline data end-to-end untuk perusahaan pembiayaan ritel: data mentah Excel (transaksi, pelanggan, cabang) dimuat, dibersihkan, dan disajikan sebagai model bintang (star schema) yang siap dipakai dashboard. Dibangun dengan **Python + DuckDB (SQL)** memakai arsitektur **Medallion (Bronze, Silver, Gold)**, dilengkapi gerbang kualitas data dan investigasi empat insiden produksi.
+Pipeline data end-to-end untuk perusahaan pembiayaan ritel: data mentah Excel (transaksi, pelanggan, cabang) dimuat, dibersihkan, dan disajikan sebagai model bintang (star schema) yang siap dipakai dashboard. Arsitekturnya **Medallion (Bronze, Silver, Gold)**, dilengkapi gerbang kualitas data, monitoring, dan investigasi empat insiden produksi.
 
-**Hasil utama:** 12.300 baris transaksi mentah menjadi **11.747 transaksi bersih** (total amount **29.563.907.860**). Semua 9 cek kualitas lolos, dan setiap baris mentah bisa ditelusuri ke tujuannya: dipakai, ditolak beserta alasannya, atau dikalahkan oleh versi yang lebih baru.
+Pipeline berjalan di dua tempat dengan logika yang sama:
+
+- **Lokal:** Python + DuckDB (SQL), dijalankan dengan `python pipeline.py` atau cron.
+- **Cloud:** Google BigQuery, dijadwalkan setiap hari pukul 02.00 WIB lewat GitHub Actions.
+
+**Hasil utama:** 12.300 baris transaksi mentah menjadi **11.747 transaksi bersih** (total amount **29.563.907.860**). Semua 9 cek kualitas lolos di lokal maupun cloud, dan setiap baris mentah bisa ditelusuri ke tujuannya: dipakai, ditolak beserta alasannya, atau dikalahkan oleh versi yang lebih baru.
 
 Penulis: Aulia Aorama
+
+## Tautan
+
+| Isi | Tautan |
+|---|---|
+| Repository GitHub | https://github.com/aoramaaulia-collab/retail-data-platform |
+| Riwayat run harian di cloud | [GitHub Actions](https://github.com/aoramaaulia-collab/retail-data-platform/actions) |
+| Panduan versi BigQuery | [cloud_bigquery/SETUP_BIGQUERY.md](cloud_bigquery/SETUP_BIGQUERY.md) |
+| Diagram arsitektur | [docs/architecture.png](docs/architecture.png) |
+| Diagram star schema | [docs/star_schema.png](docs/star_schema.png) |
+| Bukti run di BigQuery (run_log) | [docs/bukti/](docs/bukti/) |
+
+## Daftar isi
+
+1. [Struktur folder](#1-struktur-folder)
+2. [Cara menjalankan](#2-cara-menjalankan)
+3. [Arsitektur](#3-arsitektur)
+4. [Temuan profiling data](#4-temuan-profiling-data-scripts01_profilingpy)
+5. [Hasil pipeline](#5-hasil-pipeline)
+6. [Pendekatan investigasi masalah produksi](#6-pendekatan-investigasi-masalah-produksi)
+7. [Insiden 1: Incremental load](#7-insiden-1-masalah-incremental-load-scripts02_insiden1py)
+8. [Insiden 2: Duplikasi akibat join](#8-insiden-2-duplikasi-akibat-join-scripts03_insiden2py)
+9. [Insiden 3: Kegagalan pipeline dan schema evolution](#9-insiden-3-kegagalan-pipeline-dan-schema-evolution-scripts04_insiden3py)
+10. [Insiden 4: Monitoring kesegaran data](#10-insiden-4-monitoring-kesegaran-data-scripts05_insiden4py)
+11. [Skalabilitas dan optimasi](#11-skalabilitas-dan-optimasi-dari-10-ribu-ke-20-juta-baris-per-hari)
+12. [Asumsi dan batasan](#12-asumsi-dan-batasan)
+13. [Reproduksibilitas](#13-reproduksibilitas)
 
 ---
 
@@ -24,7 +56,7 @@ retail-data-platform/
 │   ├── 04_insiden3.py    kegagalan pipeline dan schema evolution
 │   ├── 05_insiden4.py    monitoring kesegaran data
 │   └── 06_uji_pipeline.py uji incremental, late data, retry, file rusak
-├── docs/                 diagram arsitektur; docs/bukti/ berisi screenshot BigQuery dan GitHub Actions
+├── docs/                 diagram arsitektur; docs/bukti/ berisi screenshot run_log BigQuery
 ├── output/               ekspor CSV setelah quality gate lolos
 ├── pipeline.py           orkestrator: Bronze, Silver, Gold, Quality, Monitor
 ├── run_harian.sh         dipanggil scheduler (cron) setiap hari
